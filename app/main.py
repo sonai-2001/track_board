@@ -1,9 +1,10 @@
 """Small starting point for learning FastAPI and PostgreSQL."""
 
-import os
-
-import asyncpg
 from fastapi import FastAPI, HTTPException, status
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.database import engine
 
 
 app = FastAPI(
@@ -27,21 +28,15 @@ async def read_health() -> dict[str, str]:
 
 @app.get("/health/db")
 async def read_database_health() -> dict[str, str | int]:
-    """Open one PostgreSQL connection and run the smallest useful SQL query."""
-    database_url = os.environ["DATABASE_URL"]
-    connection: asyncpg.Connection | None = None
-
+    """Borrow one pooled connection and run the smallest useful SQL query."""
     try:
-        connection = await asyncpg.connect(database_url)
-        query_result = await connection.fetchval("SELECT 1")
-    except (OSError, asyncpg.PostgresError) as error:
+        async with engine.connect() as connection:
+            query_result = await connection.scalar(text("SELECT 1"))
+    except (OSError, SQLAlchemyError) as error:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Database is unavailable",
         ) from error
-    finally:
-        if connection is not None:
-            await connection.close()
 
     return {
         "status": "ok",
