@@ -102,17 +102,26 @@ Keep production and local-development concerns distinct. Start with a simple loc
 - Added Alembic and a reversible migration for `users`.
 - Verified upgrade, downgrade, re-upgrade, constraints, migration head, and zero model/schema drift.
 
-### Next: Lesson 3 - User registration
+### Completed: Lesson 3 - User registration
+
+- Added separate Pydantic schemas for registration input and safe user output.
+- Added Argon2 password hashing with `pwdlib`; plain-text passwords are never stored.
+- Used FastAPI dependency injection to provide one `AsyncSession` to the request.
+- Added `POST /auth/register` with HTTP 201 success behavior.
+- Added normalized email lookup, HTTP 409 duplicate handling, and database-race handling.
+- Verified safe output, stored hash validity, duplicate rejection, invalid-role validation, and test-data cleanup.
+
+### Next: Lesson 4 - Login and JWT authentication
 
 Introduce only:
 
-1. Pydantic request and response schemas.
-2. Password hashing; never store a plain-text application password.
-3. FastAPI dependency injection with `get_database_session`.
-4. `POST /auth/register` using a SQLAlchemy session.
-5. Duplicate-email handling and focused endpoint tests.
+1. Password verification against the stored Argon2 hash.
+2. JWT settings and a development secret supplied through the environment.
+3. `POST /auth/login` for valid credentials.
+4. A current-user dependency that validates a Bearer token.
+5. Focused tests for valid, invalid, and expired authentication.
 
-Do not add login, JWT issuance, or role-protected endpoints during this lesson. Those belong to the following authentication lesson.
+Do not add projects or tickets during this lesson. Complete and understand the authentication foundation first.
 
 ## Current development commands
 
@@ -134,6 +143,9 @@ docker compose exec api alembic upgrade head
 
 # Show the current database migration
 docker compose exec api alembic current
+
+# Run focused tests
+docker compose exec api pytest -q
 
 # Stop containers while preserving database data
 docker compose down

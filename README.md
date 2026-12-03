@@ -182,4 +182,73 @@ Make sure you can explain:
 - why the `users.role` constraint permits only `manager` or `developer`.
 
 Lesson 3 will use the session factory and model to implement user registration with Pydantic schemas and password hashing. Login and JWTs will remain a later lesson.
+
+## Lesson 3: user registration
+
+Lesson 3 adds one endpoint:
+
+```http
+POST /auth/register
+```
+
+Example request:
+
+```json
+{
+  "email": "developer@example.com",
+  "password": "a-long-development-password",
+  "role": "developer"
+}
+```
+
+The request passes through four layers:
+
+```text
+UserRegister schema
+    -> auth router
+    -> SQLAlchemy session and User model
+    -> PostgreSQL users table
+```
+
+`app/schemas/user.py` defines what the client may send and what the API may return. `app/security.py` turns the plain password into a one-way Argon2 hash. `app/routers/auth.py` checks for an existing email, creates the user, and commits the transaction.
+
+The successful HTTP 201 response intentionally excludes both `password` and `password_hash`:
+
+```json
+{
+  "id": 1,
+  "email": "developer@example.com",
+  "role": "developer",
+  "is_active": true,
+  "created_at": "2026-12-04T00:00:00Z"
+}
+```
+
+Current validation and error behavior:
+
+- invalid email, password shorter than 8 characters, or unsupported role -> HTTP 422,
+- existing email -> HTTP 409,
+- valid registration -> HTTP 201.
+
+For this learning MVP, registration accepts either `manager` or `developer`. A production system would normally control Manager creation through an invitation or administrator workflow.
+
+Run the focused registration test with:
+
+```bash
+docker compose exec api pytest -q
+```
+
+The test registers a temporary user, checks the safe response, rejects a duplicate and an invalid role, verifies the stored Argon2 hash, and deletes the temporary row.
+
+### Lesson 3 checkpoint
+
+Make sure you can explain:
+
+- why the SQLAlchemy model and Pydantic schemas have different responsibilities,
+- why the request schema contains a password but the response schema does not,
+- how `Depends(get_database_session)` keeps the session open for one request,
+- why hashing is different from encryption,
+- why both a pre-insert duplicate check and an `IntegrityError` handler exist.
+
+Lesson 4 will add password verification, login, JWT creation, and Bearer-token validation. Projects and tickets remain out of scope until authentication works.
 # track_board

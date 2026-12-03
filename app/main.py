@@ -5,6 +5,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import engine
+from app.routers.auth import router as auth_router
 
 
 app = FastAPI(
@@ -12,6 +13,8 @@ app = FastAPI(
     description="Phase 1 learning project: project and task management with AI.",
     version="0.1.0",
 )
+
+app.include_router(auth_router)
 
 
 @app.get("/")
