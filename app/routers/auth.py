@@ -7,7 +7,7 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.dependencies import DatabaseSession, get_current_user
+from app.dependencies import DatabaseSession, get_current_user, require_manager
 from app.models import User
 from app.schemas.user import (
     MAX_PASSWORD_LENGTH,
@@ -98,3 +98,11 @@ async def login_user(
 async def read_current_user(user: Annotated[User, Depends(get_current_user)]) -> User:
     """Return the public profile of the signed-in user."""
     return user
+
+
+@router.get("/manager-check")
+async def check_manager(
+    manager: Annotated[User, Depends(require_manager)],
+) -> dict[str, str]:
+    """Demonstrate a route that requires the Manager role."""
+    return {"role": manager.role}

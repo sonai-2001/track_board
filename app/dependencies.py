@@ -39,3 +39,14 @@ async def get_current_user(
         raise unauthorized
 
     return user
+
+
+def require_manager(user: Annotated[User, Depends(get_current_user)]) -> User:
+    """Allow the request only if the authenticated user is a Manager."""
+    if user.role != "manager":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Manager role required",
+        )
+
+    return user

@@ -120,9 +120,12 @@ Keep production and local-development concerns distinct. Start with a simple loc
 - Added `GET /auth/me` to return the signed-in user's public profile.
 - Verified registration, valid and invalid login, and valid, missing, invalid, expired, and inactive-account token cases in Docker.
 
-### Next: Lesson 5 - Manager and Developer role guards
+### In progress: Lesson 5 - Manager and Developer role guards
 
-Explain the difference between identifying a user and checking their permissions. Introduce a role guard using `get_current_user` and verify the Manager and Developer outcomes. Before connecting Manager permissions to project operations, address how Manager accounts are provisioned, since the local registration lesson allows both roles.
+- Added `require_manager`, which uses `get_current_user` and checks the current database role.
+- Verified the guard through `GET /auth/manager-check`: missing token returns `401`, a Developer returns `403`, and a Manager returns `200`.
+
+Next, address how Manager accounts are provisioned before connecting Manager permissions to project operations. The local registration lesson currently allows both roles.
 
 ## Current development commands
 
