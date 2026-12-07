@@ -1,6 +1,7 @@
-"""End-to-end checks for login and JWT issuance."""
+"""End-to-end checks for login and Bearer authentication."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from secrets import token_hex
 from uuid import uuid4
 
 import httpx
@@ -14,7 +15,7 @@ from app.security import get_jwt_secret_key
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_login_issues_token_only_for_valid_active_user() -> None:
+async def test_login_and_bearer_authentication() -> None:
     email = f"lesson4-{uuid4().hex}@example.com"
     password = "correct-horse-battery-staple"
     login = {"email": email, "password": password}
@@ -43,6 +44,26 @@ async def test_login_issues_token_only_for_valid_active_user() -> None:
             assert claims["sub"] == str(created.json()["id"])
             assert 28 * 60 < claims["exp"] - datetime.now(UTC).timestamp() <= 30 * 60
 
+            auth = {"Authorization": f"Bearer {body['access_token']}"}
+            profile = await client.get("/auth/me", headers=auth)
+            assert profile.status_code == 200
+            assert profile.json() == created.json()
+
+            expired_token = jwt.encode(
+                {**claims, "exp": datetime.now(UTC) - timedelta(seconds=1)},
+                get_jwt_secret_key(),
+                algorithm="HS256",
+            )
+            invalid_token = jwt.encode(claims, token_hex(32), algorithm="HS256")
+            for headers in (
+                {},
+                {"Authorization": f"Bearer {invalid_token}"},
+                {"Authorization": f"Bearer {expired_token}"},
+            ):
+                rejected_token = await client.get("/auth/me", headers=headers)
+                assert rejected_token.status_code == 401
+                assert rejected_token.headers["www-authenticate"] == "Bearer"
+
             wrong_password = await client.post(
                 "/auth/login", json={**login, "password": "wrong-password"}
             )
@@ -60,6 +81,9 @@ async def test_login_issues_token_only_for_valid_active_user() -> None:
             for rejected in (wrong_password, unknown_email, inactive_user):
                 assert rejected.status_code == 401
                 assert rejected.json() == {"detail": "Invalid email or password"}
+
+            inactive_profile = await client.get("/auth/me", headers=auth)
+            assert inactive_profile.status_code == 401
     finally:
         async with AsyncSessionFactory() as session:
             await session.execute(delete(User).where(User.email == email))

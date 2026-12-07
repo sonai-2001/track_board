@@ -111,17 +111,18 @@ Keep production and local-development concerns distinct. Start with a simple loc
 - Added normalized email lookup, HTTP 409 duplicate handling, and database-race handling.
 - Verified safe output, stored hash validity, duplicate rejection, invalid-role validation, and test-data cleanup.
 
-### Next: Lesson 4 - Login and JWT authentication
+### Completed: Lesson 4 - Login and JWT authentication
 
-Introduce only:
+- Added password verification against the stored Argon2 hash.
+- Supplied the JWT signing key to the API through the local environment.
+- Added `POST /auth/login`, which issues a signed 30-minute token for an active user.
+- Added `get_current_user` to validate Bearer tokens and check the user's current account state in PostgreSQL.
+- Added `GET /auth/me` to return the signed-in user's public profile.
+- Verified registration, valid and invalid login, and valid, missing, invalid, expired, and inactive-account token cases in Docker.
 
-1. Password verification against the stored Argon2 hash.
-2. JWT settings and a development secret supplied through the environment.
-3. `POST /auth/login` for valid credentials.
-4. A current-user dependency that validates a Bearer token.
-5. Focused tests for valid, invalid, and expired authentication.
+### Next: Lesson 5 - Manager and Developer role guards
 
-Do not add projects or tickets during this lesson. Complete and understand the authentication foundation first.
+Explain the difference between identifying a user and checking their permissions. Introduce a role guard using `get_current_user` and verify the Manager and Developer outcomes. Before connecting Manager permissions to project operations, address how Manager accounts are provisioned, since the local registration lesson allows both roles.
 
 ## Current development commands
 

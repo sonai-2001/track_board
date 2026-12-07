@@ -1,4 +1,4 @@
-"""Registration and login routes for Track Board application users."""
+"""Authentication routes for Track Board application users."""
 
 from typing import Annotated
 
@@ -6,9 +6,8 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import get_database_session
+from app.dependencies import DatabaseSession, get_current_user
 from app.models import User
 from app.schemas.user import (
     MAX_PASSWORD_LENGTH,
@@ -21,11 +20,6 @@ from app.security import create_access_token, hash_password, verify_password
 
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
-
-DatabaseSession = Annotated[
-    AsyncSession,
-    Depends(get_database_session),
-]
 
 # Check a fallback hash for unknown emails so they also incur a password check.
 DUMMY_PASSWORD_HASH = hash_password("unused-login-placeholder")
@@ -98,3 +92,9 @@ async def login_user(
 
     response.headers["Cache-Control"] = "no-store"
     return TokenResponse(access_token=create_access_token(user.id))
+
+
+@router.get("/me", response_model=UserResponse)
+async def read_current_user(user: Annotated[User, Depends(get_current_user)]) -> User:
+    """Return the public profile of the signed-in user."""
+    return user

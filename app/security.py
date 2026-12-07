@@ -1,4 +1,4 @@
-"""Helpers for password verification and JWT signing."""
+"""Helpers for password verification and JWTs."""
 
 import os
 from datetime import UTC, datetime, timedelta
@@ -37,3 +37,18 @@ def create_access_token(user_id: int) -> str:
         "exp": datetime.now(UTC) + ACCESS_TOKEN_LIFETIME,
     }
     return jwt.encode(claims, get_jwt_secret_key(), algorithm=JWT_ALGORITHM)
+
+
+def get_access_token_user_id(token: str) -> int:
+    """Verify the signature and expiry, then read the user ID."""
+    claims = jwt.decode(
+        token,
+        get_jwt_secret_key(),
+        algorithms=[JWT_ALGORITHM],
+        options={"require": ["sub", "exp"]},
+    )
+    user_id = int(claims["sub"])
+    # The users.id column is a PostgreSQL INTEGER.
+    if not 1 <= user_id <= 2_147_483_647:
+        raise jwt.InvalidTokenError("Invalid user ID")
+    return user_id
