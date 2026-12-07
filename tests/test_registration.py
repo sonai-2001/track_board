@@ -14,7 +14,7 @@ from app.models import User
 API_BASE_URL = "http://127.0.0.1:8000"
 
 
-@pytest.mark.asyncio
+@pytest.mark.asyncio(loop_scope="session")
 async def test_registration_flow() -> None:
     """Register safely, reject a duplicate, and reject an invalid role."""
     email = f"lesson3-{uuid4().hex}@example.com"

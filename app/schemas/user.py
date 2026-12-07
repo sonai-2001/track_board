@@ -3,18 +3,33 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr
 
 
 UserRole = Literal["manager", "developer"]
+MAX_PASSWORD_LENGTH = 128
 
 
 class UserRegister(BaseModel):
     """Data a client must send to create an application user."""
 
     email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
+    password: str = Field(min_length=8, max_length=MAX_PASSWORD_LENGTH)
     role: UserRole
+
+
+class UserLogin(BaseModel):
+    """Credentials submitted by an existing user."""
+
+    email: EmailStr
+    password: SecretStr
+
+
+class TokenResponse(BaseModel):
+    """Access token returned after a successful login."""
+
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
 
 
 class UserResponse(BaseModel):
