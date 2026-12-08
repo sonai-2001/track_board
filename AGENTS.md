@@ -124,8 +124,9 @@ Keep production and local-development concerns distinct. Start with a simple loc
 
 - Added `require_manager`, which uses `get_current_user` and checks the current database role.
 - Verified the guard through `GET /auth/manager-check`: missing token returns `401`, a Developer returns `403`, and a Manager returns `200`.
+- Public registration now assigns `developer` on the server. Verified that it accepts signup with the role omitted and rejects requests for `manager`.
 
-Next, address how Manager accounts are provisioned before connecting Manager permissions to project operations. The local registration lesson currently allows both roles.
+Next, add a trusted local command for creating Manager accounts before connecting Manager permissions to project operations.
 
 ## Current development commands
 

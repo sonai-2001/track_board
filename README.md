@@ -196,8 +196,7 @@ Example request:
 ```json
 {
   "email": "developer@example.com",
-  "password": "a-long-development-password",
-  "role": "developer"
+  "password": "a-long-development-password"
 }
 ```
 
@@ -230,7 +229,7 @@ Current validation and error behavior:
 - existing email -> HTTP 409,
 - valid registration -> HTTP 201.
 
-For this learning MVP, registration accepts either `manager` or `developer`. A production system would normally control Manager creation through an invitation or administrator workflow.
+Public registration assigns the `developer` role on the server. Older clients can still send `"role": "developer"`. A request for `"role": "manager"` returns HTTP 422.
 
 Run the focused registration test with:
 

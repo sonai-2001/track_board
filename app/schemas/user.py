@@ -11,11 +11,11 @@ MAX_PASSWORD_LENGTH = 128
 
 
 class UserRegister(BaseModel):
-    """Data a client must send to create an application user."""
+    """Data a client can send to create a Developer account."""
 
     email: EmailStr
     password: str = Field(min_length=8, max_length=MAX_PASSWORD_LENGTH)
-    role: UserRole
+    role: Literal["developer"] = "developer"
 
 
 class UserLogin(BaseModel):

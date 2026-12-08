@@ -34,7 +34,7 @@ async def register_user(
     registration: UserRegister,
     session: DatabaseSession,
 ) -> User:
-    """Validate, hash, and persist one new application user."""
+    """Validate, hash, and persist one new Developer account."""
     normalized_email = str(registration.email).lower()
 
     existing_user = await session.scalar(
@@ -49,7 +49,7 @@ async def register_user(
     user = User(
         email=normalized_email,
         password_hash=hash_password(registration.password),
-        role=registration.role,
+        role="developer",
     )
     session.add(user)
 
