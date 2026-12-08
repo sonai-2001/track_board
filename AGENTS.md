@@ -51,6 +51,7 @@ Use the project to teach these subjects gradually:
 - At the beginning of a lesson, explain the outcome and the smallest mental model needed for it.
 - Relate unfamiliar concepts to MERN, Express, Node.js, MongoDB, Mongoose, Zod, or npm when that comparison helps. Also explain where the analogy stops being accurate.
 - Explain new Python syntax, Docker configuration, SQL, and commands when they first appear.
+- Walk through Docker Compose migration commands one step at a time. Before running each command, show it and explain why it runs now, which container runs it, and whether it generates a file, changes the database schema, or checks the state. Afterward, explain what the result shows.
 - Prefer clear, explicit code over abstractions that hide the concept currently being learned.
 - After implementing a lesson, verify it, summarize the request flow, give one small hands-on exercise, and provide a short understanding checklist.
 - Answer the learner's questions before advancing. Continue to the next lesson only when the learner asks to proceed.
@@ -127,9 +128,12 @@ Keep production and local-development concerns distinct. Start with a simple loc
 - Public registration now assigns `developer` on the server. Verified that it accepts signup with the role omitted and rejects requests for `manager`.
 - Added the trusted local `python -m app.create_manager` command with a hidden password prompt. Verified that a provisioned Manager can log in and pass the role guard, and that duplicate attempts preserve existing account roles and credentials.
 
-### Next: Lesson 6 - Project creation
+### In progress: Lesson 6 - Project creation
 
-Start with the project data model and migration. Then use the Manager guard on `POST /projects` and record the signed-in Manager as the creator. Project membership is a separate step.
+- Added and applied the `projects` migration with a required `created_by_id` foreign key to `users.id`.
+- Verified that the database accepts an existing creator and rejects a missing one, and that all four existing tests pass.
+
+Next, use the Manager guard on `POST /projects` and record the signed-in Manager as the creator. Project membership is a separate step.
 
 ## Current development commands
 
