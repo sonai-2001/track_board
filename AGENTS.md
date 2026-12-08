@@ -128,12 +128,16 @@ Keep production and local-development concerns distinct. Start with a simple loc
 - Public registration now assigns `developer` on the server. Verified that it accepts signup with the role omitted and rejects requests for `manager`.
 - Added the trusted local `python -m app.create_manager` command with a hidden password prompt. Verified that a provisioned Manager can log in and pass the role guard, and that duplicate attempts preserve existing account roles and credentials.
 
-### In progress: Lesson 6 - Project creation
+### Completed: Lesson 6 - Project creation
 
 - Added and applied the `projects` migration with a required `created_by_id` foreign key to `users.id`.
-- Verified that the database accepts an existing creator and rejects a missing one, and that all four existing tests pass.
+- Verified that the database accepts an existing creator and rejects a missing one.
+- Added `POST /projects`. It validates the project name, requires a Manager, and stores the signed-in Manager's ID as the creator.
+- Verified successful project creation, rejected access and invalid input, and confirmed the saved creator in PostgreSQL. All five Docker tests pass.
 
-Next, use the Manager guard on `POST /projects` and record the signed-in Manager as the creator. Project membership is a separate step.
+### Next: Lesson 7 - Project membership
+
+Start with the membership data model and migration. Then let a Manager add Developers to a project they created through `POST /projects/{id}/members`.
 
 ## Current development commands
 
