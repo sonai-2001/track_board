@@ -250,4 +250,17 @@ Make sure you can explain:
 - why both a pre-insert duplicate check and an `IntegrityError` handler exist.
 
 Lesson 4 will add password verification, login, JWT creation, and Bearer-token validation. Projects and tickets remain out of scope until authentication works.
+
+## Lesson 5: create a local Manager account
+
+From the project terminal with Docker Compose running, use a new email address:
+
+```bash
+docker compose exec api python -m app.create_manager manager@example.com
+```
+
+The command prompts for the password twice with typing hidden. It creates a Manager using the same email validation and Argon2 hashing as public signup. If the email is already registered, the command rejects it and preserves that account.
+
+Log in at `POST /auth/login` and use the resulting token on `GET /auth/manager-check` to verify the role.
+
 # track_board

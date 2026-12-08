@@ -120,13 +120,16 @@ Keep production and local-development concerns distinct. Start with a simple loc
 - Added `GET /auth/me` to return the signed-in user's public profile.
 - Verified registration, valid and invalid login, and valid, missing, invalid, expired, and inactive-account token cases in Docker.
 
-### In progress: Lesson 5 - Manager and Developer role guards
+### Completed: Lesson 5 - Manager and Developer role guards
 
 - Added `require_manager`, which uses `get_current_user` and checks the current database role.
 - Verified the guard through `GET /auth/manager-check`: missing token returns `401`, a Developer returns `403`, and a Manager returns `200`.
 - Public registration now assigns `developer` on the server. Verified that it accepts signup with the role omitted and rejects requests for `manager`.
+- Added the trusted local `python -m app.create_manager` command with a hidden password prompt. Verified that a provisioned Manager can log in and pass the role guard, and that duplicate attempts preserve existing account roles and credentials.
 
-Next, add a trusted local command for creating Manager accounts before connecting Manager permissions to project operations.
+### Next: Lesson 6 - Project creation
+
+Start with the project data model and migration. Then use the Manager guard on `POST /projects` and record the signed-in Manager as the creator. Project membership is a separate step.
 
 ## Current development commands
 

@@ -10,11 +10,16 @@ UserRole = Literal["manager", "developer"]
 MAX_PASSWORD_LENGTH = 128
 
 
-class UserRegister(BaseModel):
-    """Data a client can send to create a Developer account."""
+class NewAccountCredentials(BaseModel):
+    """Email and password shared by both account creation paths."""
 
     email: EmailStr
     password: str = Field(min_length=8, max_length=MAX_PASSWORD_LENGTH)
+
+
+class UserRegister(NewAccountCredentials):
+    """Data a client can send to create a Developer account."""
+
     role: Literal["developer"] = "developer"
 
 
