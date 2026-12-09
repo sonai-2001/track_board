@@ -135,9 +135,16 @@ Keep production and local-development concerns distinct. Start with a simple loc
 - Added `POST /projects`. It validates the project name, requires a Manager, and stores the signed-in Manager's ID as the creator.
 - Verified successful project creation, rejected access and invalid input, and confirmed the saved creator in PostgreSQL. All five Docker tests pass.
 
-### Next: Lesson 7 - Project membership
+### Completed: Lesson 7 - Project membership
 
-Start with the membership data model and migration. Then let a Manager add Developers to a project they created through `POST /projects/{id}/members`.
+- Added and applied the `project_members` migration with foreign keys to `projects.id` and `users.id` and a composite primary key on `(project_id, user_id)`.
+- Verified many-to-many links, duplicate and missing-reference rejection, and the existing Docker tests.
+- Added `POST /projects/{project_id}/members`. It checks project ownership and adds active Developers.
+- Verified permission and eligibility checks, saved membership, and concurrent duplicate handling. All six Docker tests pass.
+
+### Next: Lesson 8 - Ticket creation and assignment
+
+Start with the ticket model and migration. Then let a Manager create and assign a ticket to a Developer in the Manager's project. Ticket status changes and review are later steps.
 
 ## Current development commands
 
